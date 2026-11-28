@@ -1,0 +1,21 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: project
+resources:
+  - manifests/00-namespace.yaml
+  - manifests/01-Configmap.yaml
+  - manifests/postgres-db.yaml
+  - manifests/backend-deployment.yaml
+  - manifests/backend-svc.yaml
+  - manifests/frontend-deployment.yaml
+  - manifests/frontend-svc.yaml
+  - manifests/ingress.yaml
+  - Jobs/cronjob.yaml
+  
+images:
+  - name: BACKEND_IMAGE
+    newName: raghvendrashrinet/projects
+    newTag: todo-backend2.10
+  - name: FRONTEND_IMAGE
+    newName: raghvendrashrinet/projects
+    newTag: todo-frontend2.8
