@@ -40,48 +40,46 @@ jobs:
           docker push "$BACKEND_TAG"
           docker push "$FRONTEND_TAG"
 
-  # cd-deploy:
-  #   needs: ci-build
-  #   runs-on: ubuntu-latest
-  #   permissions:
-  #     id-token: write
-  #     contents: read
-  #   steps:
-  #     - uses: actions/checkout@v3
+  cd-deploy:
+    needs: ci-build
+    runs-on: ubuntu-latest
+    # permissions:
+    #   id-token: write
+    #   contents: read
+    steps:
+      - uses: actions/checkout@v3
 
-  #     - name: Azure Login
-  #       uses: azure/login@v1
-  #       with:
-  #         client-id: ${{ secrets.AZURE_CLIENT_ID }}
-  #         tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-  #         subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Azure Login
+        uses: azure/login@v1
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
 
-  #     - name: Set AKS context
-  #       uses: azure/aks-set-context@v3
-  #       with:
-  #         resource-group: myRG
-  #         cluster-name: myAKSCluster
+      - name: Set AKS context
+        uses: azure/aks-set-context@v3
+        with:
+          resource-group: rg1
+          cluster-name: myAKSCluster
 
-  #     - name: Set Namespace
-  #       run: |
-  #         if [[ "${GITHUB_REF}" == "refs/heads/main" ]]; then
-  #           echo "NAMESPACE=project" >> $GITHUB_ENV
-  #         else
-  #           # sanitize branch name (replace / with -)
-  #           BRANCH_NAME=$(echo "${GITHUB_REF_NAME}" | tr '/' '-')
-  #           echo "NAMESPACE=$BRANCH_NAME" >> $GITHUB_ENV
-  #         fi
+      - name: Set Namespace
+        run: |
+          if [[ "${GITHUB_REF}" == "refs/heads/main" ]]; then
+            echo "NAMESPACE=project" >> $GITHUB_ENV
+          else
+            # sanitize branch name (replace / with -)
+            BRANCH_NAME=$(echo "${GITHUB_REF_NAME}" | tr '/' '-')
+            echo "NAMESPACE=$BRANCH_NAME" >> $GITHUB_ENV
+          fi
 
-  #     - name: Set up Kustomize
-  #       uses: imranismail/setup-kustomize@v3
+      - name: Set up Kustomize
+        uses: imranismail/setup-kustomize@v3
 
-  #     - name: Deploy using Kustomize & verify rollout
-  #       run: |
-  #         kubectl create namespace "$NAMESPACE" || true
-  #         kubectl config set-context --current --namespace="$NAMESPACE"
-  #         kustomize edit set namespace "$NAMESPACE"
-  #         kustomize edit set image BACKEND_IMAGE="$BACKEND_TAG" FRONTEND_IMAGE="$FRONTEND_TAG"
-  #         kustomize build . | kubectl apply -f -
-  #         kubectl rollout status deployment/todo-backend -n "$NAMESPACE" --timeout=120s
-  #         kubectl rollout status deployment/frontend-deployment -n "$NAMESPACE" --timeout=120s
-  #         kubectl get services -n "$NAMESPACE" -o wide
+      - name: Deploy using Kustomize & verify rollout
+        run: |
+          kubectl create namespace "$NAMESPACE" || true
+          kubectl config set-context --current --namespace="$NAMESPACE"
+          kustomize edit set namespace "$NAMESPACE"
+          kustomize edit set image BACKEND_IMAGE="$BACKEND_TAG" FRONTEND_IMAGE="$FRONTEND_TAG"
+          kustomize build . | kubectl apply -f -
+          kubectl rollout status deployment/todo-backend -n "$NAMESPACE" --timeout=120s
+          kubectl rollout status deployment/frontend-deployment -n "$NAMESPACE" --timeout=120s
+          kubectl get services -n "$NAMESPACE" -o wide
