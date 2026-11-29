@@ -1,0 +1,31 @@
+name: Delete branch environment
+
+on:
+  delete:
+
+jobs:
+  delete-environment:
+    if: github.event.ref_type == 'branch' && github.event.ref != 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Azure Login
+        uses: azure/login@v1
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Set AKS context
+        uses: azure/aks-set-context@v3
+        with:
+          resource-group: rg1
+          cluster-name: myAKSCluster
+
+      - name: Delete branch namespace
+        env:
+          BRANCH_NAME: ${{ github.event.ref }}
+        run: |
+          NAMESPACE=$(printf '%s' "$BRANCH_NAME" | tr '/' '-')
+          if [[ "$NAMESPACE" == "project" ]]; then
+            echo "::error::Refusing to delete the shared project namespace."
+            exit 1
+          fi
+          kubectl delete namespace "$NAMESPACE" --ignore-not-found=true

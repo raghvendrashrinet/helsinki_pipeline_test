@@ -2,10 +2,10 @@
 
 ## Workflow overview
 
-The GitHub Actions workflow runs on pushes to `main`, `develop`, and `feature/*`. It has two jobs:
+The GitHub Actions deployment workflow runs on pushes to `main`, `develop`, and `staging`. It has two jobs:
 
 ```text
-Push to main, develop, or feature/*
+Push to main, develop, or staging
                  |
                  v
       +----------------------+
@@ -74,6 +74,22 @@ The deploy job depends on `ci-build`, so it starts after the images have been pu
 The workflow currently uses resource group `rg1` and cluster `myAKSCluster`; update these values to match your AKS cluster. Configure `AZURE_CREDENTIALS` as the Azure service principal credentials JSON expected by `azure/login`.
 
 The namespace logic uses `project` for `main`. For other branches, it replaces `/` with `-` in the branch name (for example, `feature/demo` becomes `feature-demo`), then creates and targets that namespace.
+
+## Delete an environment when a branch is deleted
+
+The separate `.github/workflows/delete-environment.yaml` workflow listens for GitHub's `delete` event. It ignores deleted tags and protects `main` and the shared `project` namespace; for any other deleted branch it applies the same `/`-to-`-` namespace naming rule and deletes that namespace from AKS:
+
+```text
+Delete branch "feature/demo"
+          |
+          v
+Namespace name: "feature-demo"
+          |
+          v
+Azure login -> select AKS -> kubectl delete namespace
+```
+
+Deleting a namespace removes the Kubernetes resources inside it, so this is destructive cleanup. The workflow reuses `AZURE_CREDENTIALS`, resource group `rg1`, and AKS cluster `myAKSCluster`; keep those settings consistent with the deploy workflow. GitHub only runs this workflow for branch deletion if the workflow file is present on the repository's default branch.
 
 ## How Kustomize handles images
 
