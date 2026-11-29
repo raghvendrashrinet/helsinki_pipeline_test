@@ -23,7 +23,7 @@ spec:
             - "until nc -z postgres-svc 5432; do echo 'Waiting for Postgres...'; sleep 2; done;"
       containers:
         - name: backend
-          image: raghvendrashrinet/projects:todo-backend2.10  # Ensure your real username is set
+          image: BACKEND_IMAGE
           ports:
             - containerPort: 3000
           envFrom:

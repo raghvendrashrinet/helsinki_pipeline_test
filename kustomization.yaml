@@ -12,7 +12,8 @@ resources:
   - manifests/ingress.yaml
   - Jobs/cronjob.yaml
   
-images:
+images: ## default images to be replaced by kustomize edit set image command in the workflow
+        ## incase tags are not provided, the default tags will be used
   - name: BACKEND_IMAGE
     newName: raghvendrashrinet/projects
     newTag: todo-backend2.10

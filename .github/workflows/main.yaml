@@ -10,6 +10,9 @@ on:
 jobs:
   ci-build:
     runs-on: ubuntu-latest
+    outputs:
+      backend_tag: ${{ steps.image-tags.outputs.backend_tag }}
+      frontend_tag: ${{ steps.image-tags.outputs.frontend_tag }}
     steps:
       - uses: actions/checkout@v3
 
@@ -17,6 +20,7 @@ jobs:
         run: echo "Run unit tests here"
 
       - name: Form Image Tags
+        id: image-tags
         env:
           REGISTRY_NAME: ${{ vars.REGISTRY_NAME }}
         run: |
@@ -24,8 +28,12 @@ jobs:
             echo "::error::Repository variable REGISTRY_NAME must be set to the Docker Hub username or organization."
             exit 1
           fi
-          echo "BACKEND_TAG=${REGISTRY_NAME}/projects:todo-backend-${GITHUB_SHA}" >> "$GITHUB_ENV"
-          echo "FRONTEND_TAG=${REGISTRY_NAME}/projects:todo-frontend-${GITHUB_SHA}" >> "$GITHUB_ENV"
+          BACKEND_TAG="${REGISTRY_NAME}/projects:todo-backend-${GITHUB_SHA}"
+          FRONTEND_TAG="${REGISTRY_NAME}/projects:todo-frontend-${GITHUB_SHA}"
+          echo "BACKEND_TAG=$BACKEND_TAG" >> "$GITHUB_ENV"
+          echo "FRONTEND_TAG=$FRONTEND_TAG" >> "$GITHUB_ENV"
+          echo "backend_tag=$BACKEND_TAG" >> "$GITHUB_OUTPUT"
+          echo "frontend_tag=$FRONTEND_TAG" >> "$GITHUB_OUTPUT"
 
       - name: Log in to Docker Hub
         uses: docker/login-action@v3
@@ -43,6 +51,9 @@ jobs:
   cd-deploy:
     needs: ci-build
     runs-on: ubuntu-latest
+    env:
+      BACKEND_TAG: ${{ needs.ci-build.outputs.backend_tag }}
+      FRONTEND_TAG: ${{ needs.ci-build.outputs.frontend_tag }}
     # permissions:
     #   id-token: write
     #   contents: read
