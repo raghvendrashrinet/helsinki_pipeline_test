@@ -6,13 +6,22 @@
 	- Example (Policy Enforcement): Tools like OPA Gatekeeper or Kyverno use validating webhooks to block pods that lack required labels, run as root, or pull images from untrusted registries.
 ```mermaid
 flowchart TD
-    Req["Incoming Object"] --> Mutating["Mutating Admission Webhook"]
-    Mutating -- "AdmissionReview" --> MutExt["External Mutating Webhook<br/>(e.g., istiod sidecar injection)"]
-    MutExt -- "Modified Object" --> Mutating
-    
-    Mutating --> Validating["Validating Admission Webhook"]
-    Validating -- "AdmissionReview" --> ValExt["External Validating Webhook<br/>(e.g., OPA Gatekeeper / Kyverno)"]
-    ValExt -- "Allow / Reject" --> Validating
-    
-    Validating -- "Allowed" --> Saved["Saved Object"]
+    Client["User / kubectl / Controller"] -- "1. API Request (Create / Update / Delete)" --> API
+
+    subgraph API["kube-apiserver"]
+        direction TB
+        HTTP["HTTP Handler"] --> Auth["AuthN & AuthZ"]
+        Auth --> Mutating["Mutating Admission<br/>(Built-in + MutatingWebhook)"]
+
+        Mutating -- "2. AdmissionReview<br/>(HTTP POST)" --> ExtMutating["External Mutating Webhook<br/>(Injects defaults / sidecars)"]
+        ExtMutating -- "3. Modified<br/>Object" --> Mutating
+
+        Mutating --> Schema["Object Schema Validation"]
+        Schema --> Validating["Validating Admission<br/>(Built-in + ValidatingWebhook)"]
+
+        Validating -- "4. AdmissionReview<br/>(HTTP POST)" --> ExtValidating["External Validating Webhook<br/>(Enforces custom policies)"]
+        ExtValidating -- "5. Allow /<br/>Deny" --> Validating
+
+        Validating -- "(If Allowed)" --> Etcd["Persist to etcd"]
+    end
 ```
