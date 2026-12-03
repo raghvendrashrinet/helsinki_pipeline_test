@@ -98,6 +98,37 @@ Responsible for:
 - Telemetry Collection
 
 The Data Plane is responsible for actual traffic processing.
+---
+##### Step 1: Install istioctl
+```
+curl -L https://istio.io/downloadIstio | sh -
+cd istio-*
+export PATH=$PWD/bin:$PATH
+istioctl version
+```
+##### Step 2: Label Your Target Namespace
+Istio uses namespace labels to decide which pods automatically receive an Envoy sidecar proxy when scheduled,eg ns mesh-demo
+```
+kubectl create namespace mesh-demo
+kubectl label namespace mesh-demo istio-injection=enabled --overwrite
+kubectl get namespace mesh-demo --show-labels
+````
+
+##### Step 3: Install Istio on the Cluster
+Install Istio using the default profile (good baseline for clusters) or the demo profile (enables extra tracing/logging for local testing/learning):
+```
+istioctl install --set profile=default -y
+```
+Check
+```
+kubectl get pods -n istio-system
+```
+##### Step 4: What Pods Get Created and What Each Does
+1. `istiod': Control Plane daemon.
+2. `istio-ingressgateway`:  A Data Plane proxy at the edge of the cluster that receives incoming external traffic and routes it into services inside the mesh.
+3. `istio-egressgateway`(optional):A Data Plane proxy for controlling and auditing outbound traffic leaving the mesh to external services.
+
+---
 
 Modes:
 
