@@ -8,7 +8,7 @@
 a service mesh manages service-to-service communication inside a cluster without requiring changes to your application code.
 
 - `North-South `: Traditional load balancing handles North-South traffic (external users entering via an Ingress or Gateway to reach pods)
-- `East-West Traffic `:  A service mesh focuses on East-West traffic—managing communication between internal services (e.g., Service 1 talking to Service 2)
+- `**East-West Traffic** `:  A service mesh focuses on East-West traffic—managing communication between internal services (e.g., Service 1 talking to Service 2)
 
 `The Sidecar Pattern`: A service mesh deploys as a sidecar proxy container alongside your main application container inside the same Kubernetes pod 
     Zero-Code Integration: Your app communicates with the mesh proxy over localhost, Because traffic inside the pod stays local, developers don't need to configure certificates, authentication, or networking libraries in their app code—the sidecar handles proxying traffic out to the rest of the cluster [
