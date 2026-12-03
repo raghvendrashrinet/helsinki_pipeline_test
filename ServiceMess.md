@@ -1,5 +1,10 @@
 ### How Service Meshes Work in Kubernetes,
 **Service -2- Service Communication**  
+>[!NOTE]
+>Service-to-Service communication ,has two pattern **Synchronous vs. Asynchronous** communication  
+> **Synchronous** communication  --> **Service Mesh**  
+> **Asynchronous**  --> **Message Broker**
+
 a service mesh manages service-to-service communication inside a cluster without requiring changes to your application code.
 
 - `North-South `: Traditional load balancing handles North-South traffic (external users entering via an Ingress or Gateway to reach pods)
