@@ -3,7 +3,7 @@
 >[!NOTE]
 >Service-to-Service communication ,has two pattern **Synchronous vs. Asynchronous** communication  
 > **Synchronous** communication  --> **Service Mesh**  
-> **Asynchronous**  --> **Message Broker**
+> **Asynchronous** Event Driven calls  --> **Message Broker**
 
 a service mesh manages service-to-service communication inside a cluster without requiring changes to your application code.
 
