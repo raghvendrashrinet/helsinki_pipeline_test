@@ -29,7 +29,8 @@ A **messaging system** (or message broker / message queue) lets distributed serv
 
 The diagram below illustrates how a publisher, NATS subjects, a **Queue Group** (load-balanced worker replicas), and a **Pub/Sub** subscriber interact:
 
-![NATS Hands-On Project Message Flow Architecture](watermarked_img_8289160481130735586.png)
+<img width="1344" height="756" alt="image" src="https://github.com/user-attachments/assets/ad7031c2-d3bd-4baa-9eb2-45f3da0c2f64" />
+
 
 * **Publisher (`order_service.py`)** publishes events to a subject (`orders.created`) without coupling to downstream consumers.
 * **Queue Group Workers (`broadcaster.py`)** share a queue group (`broadcaster-workers`), so each message is delivered to only one worker replica.
