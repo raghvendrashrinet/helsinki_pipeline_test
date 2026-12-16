@@ -90,6 +90,12 @@ Responsible for:
 | **Certificate Authority** | Issues X.509 certs, SPIFFE identities, and mTLS certs for mutual authentication |
 | **Sidecar Injection** | Mutating webhook that auto-injects the Envoy sidecar container into pods |
 
+##### How Sidecar Injection & Mutating Webhooks Work
+ - `Namespace trigger`: When you label a namespace with istio-injection=enabled, Kubernetes watches for Pod creation requests in that namespace.
+ - `Interception via Mutating Webhook`: Before the Kubernetes API server persists the new Pod object to etcd, it sends an AdmissionReview request to istiod's MutatingWebhookConfiguration
+ - `On-the-fly modification`: istiod patches the Pod YAML in flight—injecting the istio-init container (to set up iptables traffic redirection rules), the istio-proxy Envoy container, and required volumes/environment variables—and returns the modified Pod spec back to the API server.
+
+
 `Data Plane`
 Responsible for:
 - Packet Processing
