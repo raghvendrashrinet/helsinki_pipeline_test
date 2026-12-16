@@ -70,7 +70,7 @@ Using **Kustomize** `base` and `overlays` avoids duplicating manifests across en
 ###### 1. Install ArgoCD in the Cluster
 ```
 kubectl create namespace argocd
-kubectl apply -n argocd -f [https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml](https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml)
+kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
 ```
 - Expose the ArgoCD API server (using LoadBalancer or port-forwarding):
 
